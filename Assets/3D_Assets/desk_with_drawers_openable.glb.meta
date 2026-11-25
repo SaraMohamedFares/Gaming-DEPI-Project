@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: c2c7c96526c739d48974096f25ee6599
+guid: 9f8d044b26ad4294aa19de33578602f5
 ScriptedImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -25,4 +25,12 @@ ScriptedImporter:
     lightIntensityFactor: 1
     sceneObjectCreation: 2
   assetDependencies: []
-  reportItems: []
+  reportItems:
+  - type: 0
+    code: 52
+    messages:
+    - 2
+  - type: 0
+    code: 52
+    messages:
+    - 2
