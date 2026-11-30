@@ -10,9 +10,6 @@ public class PlayerDoorInteractor : MonoBehaviour
     [SerializeField] private FadeController fadeController;
     [SerializeField] private ExitConfirmationUI confirmationUI;
 
-    [Header("Settings")]
-    //[SerializeField] private float interactionDistance = 3f;
-
     private DoorController currentDoor;
 
     private void Start()
