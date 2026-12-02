@@ -19,6 +19,7 @@ public class PlayerInteractionManager : MonoBehaviour
 
     private DoorController currentDoor;
     private OutlineController currentOutline;
+    private DrawerController currentDrawer;
 
     private void Start()
     {
@@ -42,12 +43,14 @@ public class PlayerInteractionManager : MonoBehaviour
     {
         DoorController detectedDoor = null;
         OutlineController detectedOutline = null;
+        DrawerController detectedDrawer = null;
 
         Ray ray = new Ray(
             playerCamera.transform.position,
             playerCamera.transform.forward
         );
-
+        //Raycast debug
+        //Debug.DrawRay(ray.origin, ray.direction * detectionDistance, Color.red);
         if (Physics.Raycast(
             ray,
             out RaycastHit hit,
@@ -55,25 +58,32 @@ public class PlayerInteractionManager : MonoBehaviour
             detectionLayers,
             QueryTriggerInteraction.Collide))
         {
-            detectedDoor =
-                hit.collider.GetComponentInParent<DoorController>();
-
-            if (detectedDoor == null)
-            {
-                detectedOutline =
-                    hit.collider.GetComponentInParent<OutlineController>();
-            }
+            detectedDoor = hit.collider.GetComponentInParent<DoorController>();
+            detectedOutline = hit.collider.GetComponentInParent<OutlineController>();
+            detectedDrawer = hit.collider.GetComponentInParent<DrawerController>();
         }
 
         if (detectedDoor != null)
         {
-            SetCurrentTarget(detectedDoor, null);
+            SetCurrentTarget(detectedDoor, null, null);
             ShowInteractButton("Open");
         }
         else if (detectedOutline != null)
         {
-            SetCurrentTarget(null, detectedOutline);
+            SetCurrentTarget(null, detectedOutline, null);
             ShowInteractButton("Inspect");
+        }
+        else if (detectedDrawer != null)
+        {
+            SetCurrentTarget(null, null, detectedDrawer);
+            if (detectedDrawer.isOpen == true)
+            {
+                ShowInteractButton("Close");
+            }
+            else
+            {
+                ShowInteractButton("Open");
+            }
         }
         else
         {
@@ -83,7 +93,8 @@ public class PlayerInteractionManager : MonoBehaviour
 
     private void SetCurrentTarget(
         DoorController door,
-        OutlineController outline)
+        OutlineController outline,
+        DrawerController drawer)
     {
         if (currentOutline != outline)
         {
@@ -94,6 +105,7 @@ public class PlayerInteractionManager : MonoBehaviour
         }
 
         currentDoor = door;
+        currentDrawer = drawer;
 
         if (currentOutline != null)
             currentOutline.SetHighlighted(true);
@@ -110,6 +122,7 @@ public class PlayerInteractionManager : MonoBehaviour
     private void ClearCurrentTarget()
     {
         currentDoor = null;
+        currentDrawer = null;
 
         if (currentOutline != null)
         {
@@ -154,6 +167,10 @@ public class PlayerInteractionManager : MonoBehaviour
                 ClearCurrentTarget();
                 inspectionUI.ShowEvidence(evidence);
             }
+        }
+        else if(currentDrawer != null)
+        {
+            currentDrawer.ToggleDrawer();
         }
     }
 
