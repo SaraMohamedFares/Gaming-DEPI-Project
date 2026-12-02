@@ -96,5 +96,9 @@ namespace FirstPersonMobileTools.DynamicFirstPerson
                 m_MovementDirection.y -= m_Gravity * Time.deltaTime;
             }
         }
+        public void ResetMovement()
+        {
+            m_MovementDirection = Vector3.zero;
+        }
     }
 }

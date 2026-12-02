@@ -42,6 +42,11 @@ public class EvidenceJournalManager : MonoBehaviour
 
         Debug.Log("Evidence added to Journal: " +
                   evidence.evidenceName);
+    
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.ClueFound(evidence);
+        }
 
         return true;
     }

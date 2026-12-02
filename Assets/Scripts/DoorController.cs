@@ -1,4 +1,5 @@
 
+using FirstPersonMobileTools.DynamicFirstPerson;
 using System.Collections;
 using UnityEngine;
 
@@ -40,8 +41,8 @@ public class DoorController : MonoBehaviour
     }
 
     private IEnumerator TeleportWithFade(
-        Transform player,
-        FadeController fadeController)
+    Transform player,
+    FadeController fadeController)
     {
         if (fadeController.IsBusy)
             yield break;
@@ -53,18 +54,29 @@ public class DoorController : MonoBehaviour
         CharacterController controller =
             player.GetComponent<CharacterController>();
 
+        MovementController movement =
+            player.GetComponent<MovementController>();
+
+        if (movement != null)
+            movement.enabled = false;
+
         if (controller != null)
             controller.enabled = false;
 
-        player.SetPositionAndRotation(
-            destination.position,
-            destination.rotation
-        );
+        Vector3 safePos = destination.position + Vector3.up * 0.05f;
+        player.SetPositionAndRotation(safePos, destination.rotation);
+        Physics.SyncTransforms();
+
+        yield return new WaitForSecondsRealtime(0.1f);
 
         if (controller != null)
             controller.enabled = true;
 
-        yield return new WaitForSecondsRealtime(0.1f);
+        if (movement != null)
+        {
+            movement.ResetMovement();
+            movement.enabled = true;
+        }
 
         yield return fadeController.FadeIn();
 
