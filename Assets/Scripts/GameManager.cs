@@ -28,7 +28,7 @@ public class GameManager : MonoBehaviour
         Instance = this;
     }
 
-    void Start()
+    public void StartGame()
     {
         isGameActive = true;
     }
