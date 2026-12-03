@@ -6,12 +6,15 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance { get; private set; }
 
     [Header("Timer Settings")]
-    [Tooltip("Countdown duration in seconds (600 = 10 minutes)")]
-    public float timeRemaining = 600f;
+    [Tooltip("Countdown duration in seconds (300 = 5 minutes)")]
+    public float timeRemaining = 300f;
     private bool isGameActive = false;
 
     [Header("Required Clues / Evidence")]
     [Tooltip("Assign the 5 EvidenceData assets required to win")]
+
+    [Header("UI References")]
+    [SerializeField] private SuspectSelectionManager suspectSelectionManager;
     public List<EvidenceData> requiredEvidence = new List<EvidenceData>();
     private readonly HashSet<string> foundEvidenceIDs = new HashSet<string>();
 
@@ -31,6 +34,7 @@ public class GameManager : MonoBehaviour
     public void StartGame()
     {
         isGameActive = true;
+        Debug.Log("active");
     }
 
     void Update()
@@ -44,7 +48,7 @@ public class GameManager : MonoBehaviour
             if (timeRemaining <= 0f)
             {
                 timeRemaining = 0f;
-                GameEnd(); // Time ran out
+                GameEnd(true);
             }
         }
     }
@@ -61,9 +65,13 @@ public class GameManager : MonoBehaviour
             return;
 
         bool isRequired = requiredEvidence.Exists(e => e != null && e.evidenceID == evidenceID);
-        if (!isRequired || foundEvidenceIDs.Contains(evidenceID))
+        if (!isRequired)
+        {
+            Debug.LogWarning($"Clue '{evidenceID}' is NOT in GameManager's Required Evidence list!");
             return;
-
+        }
+        if (foundEvidenceIDs.Contains(evidenceID))
+            return;
         foundEvidenceIDs.Add(evidenceID);
         Debug.Log($"Clue '{evidenceID}' found! ({foundEvidenceIDs.Count}/{requiredEvidence.Count})");
 
@@ -75,7 +83,7 @@ public class GameManager : MonoBehaviour
 
         if (foundEvidenceIDs.Count >= requiredEvidence.Count)
         {
-            GameEnd();
+            GameEnd(false);
         }
 
     }
@@ -83,15 +91,21 @@ public class GameManager : MonoBehaviour
     {
         return hasBrassKey;
     }
-    private void GameEnd()
+    private void GameEnd(bool timeRanOut)
     {
         if (!isGameActive) return;
 
         isGameActive = false;
+        Debug.Log(timeRanOut ? "Time ran out! Forcing suspect choice." : "All clues found! Suspect choice unlocked.");
 
-        Debug.Log("Game End");
-        
-        //choose suspect
+        if (suspectSelectionManager != null)
+        {
+            suspectSelectionManager.TriggerSuspectPhase(timeRanOut);
+        }
+        else
+        {
+            Debug.LogError("SuspectSelectionManager is NOT assigned on GameManager in the Inspector!");
+        }
     }
 
     //call in UI manager

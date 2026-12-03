@@ -14,9 +14,6 @@ public class LevelIntroManager : MonoBehaviour
     [TextArea(4, 10)]
     [SerializeField] private List<string> screens = new List<string>();
 
-    [Header("Events")]
-    [SerializeField] private UnityEvent onIntroFinished;
-
     private int currentIndex = 0;
     private bool isShowingIntro = false;
 
@@ -85,6 +82,9 @@ public class LevelIntroManager : MonoBehaviour
         if (introPanel != null)
             introPanel.SetActive(false);
 
-        onIntroFinished?.Invoke();
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.StartGame();
+        }
     }
 }
