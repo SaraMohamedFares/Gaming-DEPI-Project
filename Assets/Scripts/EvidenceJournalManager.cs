@@ -40,6 +40,11 @@ public class EvidenceJournalManager : MonoBehaviour
         collectedIDs.Add(evidence.evidenceID);
         collectedEvidence.Add(evidence);
 
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayWriteDown();
+        }
+
         Debug.Log("Evidence added to Journal: " +
                   evidence.evidenceName);
     

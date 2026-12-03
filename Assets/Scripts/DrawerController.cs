@@ -2,15 +2,13 @@ using UnityEngine;
 
 public class DrawerController : MonoBehaviour
 {
+    [Header("Lock Settings")]
+    [SerializeField] private bool requiresBrassKey = true;
+
     [Header("Slide Settings")]
     [Tooltip("Local offset from the closed position when fully open (e.g., Z = 0.35 or X = -0.35)")]
     [SerializeField] private Vector3 openLocalOffset = new Vector3(-2f, 0f, 0f);
     [SerializeField] private float slideSpeed = 6f;
-
-    [Header("Optional Audio")]
-    [SerializeField] private AudioSource audioSource;
-    [SerializeField] private AudioClip openClip;
-    [SerializeField] private AudioClip closeClip;
 
     private Vector3 closedLocalPosition;
     private Vector3 targetLocalPosition;
@@ -35,16 +33,26 @@ public class DrawerController : MonoBehaviour
     [ContextMenu("Toggle Drawer")]
     public void ToggleDrawer()
     {
+        if (requiresBrassKey && !isOpen)
+        {
+            if (GameManager.Instance == null || !GameManager.Instance.HasBrassKey())
+            {
+                Debug.Log("Drawer is locked. Requires Brass Key.");
+                return;
+            }
+        }
+
         isOpen = !isOpen;
         targetLocalPosition = isOpen
             ? closedLocalPosition + openLocalOffset
             : closedLocalPosition;
 
-        if (audioSource != null)
+        if (AudioManager.Instance != null)
         {
-            AudioClip clip = isOpen ? openClip : closeClip;
-            if (clip != null)
-                audioSource.PlayOneShot(clip);
+            if (isOpen)
+                AudioManager.Instance.PlayOpenDrawer();
+            else
+                AudioManager.Instance.PlayCloseDrawer();
         }
     }
 }

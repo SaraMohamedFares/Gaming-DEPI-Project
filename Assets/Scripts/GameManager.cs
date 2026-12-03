@@ -15,6 +15,8 @@ public class GameManager : MonoBehaviour
     public List<EvidenceData> requiredEvidence = new List<EvidenceData>();
     private readonly HashSet<string> foundEvidenceIDs = new HashSet<string>();
 
+    private const string BRASS_KEY_ID = "EVIDENCE_004";
+    private bool hasBrassKey = false;
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -65,12 +67,22 @@ public class GameManager : MonoBehaviour
         foundEvidenceIDs.Add(evidenceID);
         Debug.Log($"Clue '{evidenceID}' found! ({foundEvidenceIDs.Count}/{requiredEvidence.Count})");
 
+        if (evidenceID == BRASS_KEY_ID)
+        {
+            hasBrassKey = true;
+            Debug.Log("Brass Key obtained!");
+        }
+
         if (foundEvidenceIDs.Count >= requiredEvidence.Count)
         {
             GameEnd();
         }
-    }
 
+    }
+    public bool HasBrassKey()
+    {
+        return hasBrassKey;
+    }
     private void GameEnd()
     {
         if (!isGameActive) return;

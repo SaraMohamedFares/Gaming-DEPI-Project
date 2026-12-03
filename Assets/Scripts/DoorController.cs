@@ -28,7 +28,10 @@ public class DoorController : MonoBehaviour
         {
             if (destination == null || fadeController == null)
                 return;
-
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlayOpenDoor();
+            }
             StartCoroutine(
                 TeleportWithFade(player, fadeController)
             );

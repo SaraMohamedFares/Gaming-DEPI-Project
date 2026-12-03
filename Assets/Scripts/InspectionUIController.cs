@@ -50,6 +50,10 @@ public class InspectionUIController : MonoBehaviour
 
     public void ShowEvidence(EvidenceData evidence)
     {
+        if(AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayPickup();
+        }
         if (evidence == null || inspectionPanel.activeSelf)
             return;
 
