@@ -578,8 +578,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1279688526}
   m_HandleRect: {fileID: 1279688525}
   m_Direction: 2
-  m_Value: 1
-  m_Size: 0.61
+  m_Value: 1.0000002
+  m_Size: 0.6100001
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -1648,7 +1648,7 @@ GameObject:
   - component: {fileID: 177675346}
   - component: {fileID: 177675345}
   m_Layer: 0
-  m_Name: Panel
+  m_Name: StartPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6848,7 +6848,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2329c30b4545d724881f6e555c2a5348, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SuspectSelectionManager
-  cornerChooseSuspectButton: {fileID: 0}
+  cornerChooseSuspectButton: {fileID: 1375673084}
   suspectPanel: {fileID: 1859972831}
   closePanelButton: {fileID: 661843307}
   deductionContainer: {fileID: 844151280}
@@ -8819,7 +8819,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1375673087}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 885758617}
+        m_TargetAssemblyTypeName: SuspectSelectionManager, Assembly-CSharp
+        m_MethodName: OpenSuspectPanel
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1375673087
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10522,7 +10534,7 @@ GameObject:
   - component: {fileID: 1859972833}
   - component: {fileID: 1859972832}
   m_Layer: 0
-  m_Name: Panel
+  m_Name: ChoosePanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11575,21 +11587,6 @@ MonoBehaviour:
     the body.\n\n- Marcus Vance \u2014 Victim\u2019s long-time friend, staying in
     the guest room for the week.\n\n- Julian Pendelton \u2014 Victim\u2019s son (early
     twenties), home from college for summer break."
-  onIntroFinished:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 462584633}
-        m_TargetAssemblyTypeName: GameManager, Assembly-CSharp
-        m_MethodName: StartGame
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
 --- !u!1 &2044552975 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -1495150388860436604, guid: d0af7f7b7f5145f4488e67243a5768be, type: 3}
