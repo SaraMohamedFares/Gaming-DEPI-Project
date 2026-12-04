@@ -1,6 +1,6 @@
 
-using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class PlayerInteractionManager : MonoBehaviour
 {
@@ -8,10 +8,13 @@ public class PlayerInteractionManager : MonoBehaviour
     [SerializeField] private Camera playerCamera;
     [SerializeField] private Transform player;
     [SerializeField] private GameObject interactButton;
-    [SerializeField] private TMP_Text interactButtonLabel;
     [SerializeField] private FadeController fadeController;
     [SerializeField] private ExitConfirmationUI confirmationUI;
     [SerializeField] private InspectionUIController inspectionUI;
+
+    [Header("Button Sprites")]
+    [SerializeField] private Sprite openSprite;
+    [SerializeField] private Sprite inspectSprite;
 
     [Header("Detection Settings")]
     [SerializeField] private float detectionDistance = 100f;
@@ -21,16 +24,19 @@ public class PlayerInteractionManager : MonoBehaviour
     private OutlineController currentOutline;
     private DrawerController currentDrawer;
 
+    private Image interactButtonImage;
+
     private void Start()
     {
         interactButton.SetActive(false);
+        interactButtonImage = interactButton.GetComponent<Image>();
     }
 
     private void Update()
     {
         if (fadeController.IsBusy ||
-     (confirmationUI != null && confirmationUI.IsOpen) ||
-     (inspectionUI != null && inspectionUI.IsOpen))
+            (confirmationUI != null && confirmationUI.IsOpen) ||
+            (inspectionUI != null && inspectionUI.IsOpen))
         {
             ClearCurrentTarget();
             return;
@@ -49,8 +55,7 @@ public class PlayerInteractionManager : MonoBehaviour
             playerCamera.transform.position,
             playerCamera.transform.forward
         );
-        //Raycast debug
-        //Debug.DrawRay(ray.origin, ray.direction * detectionDistance, Color.red);
+
         if (Physics.Raycast(
             ray,
             out RaycastHit hit,
@@ -66,24 +71,17 @@ public class PlayerInteractionManager : MonoBehaviour
         if (detectedDoor != null)
         {
             SetCurrentTarget(detectedDoor, null, null);
-            ShowInteractButton("Open");
+            ShowInteractButton(openSprite);
         }
         else if (detectedOutline != null)
         {
             SetCurrentTarget(null, detectedOutline, null);
-            ShowInteractButton("Inspect");
+            ShowInteractButton(inspectSprite);
         }
         else if (detectedDrawer != null)
         {
             SetCurrentTarget(null, null, detectedDrawer);
-            if (detectedDrawer.isOpen == true)
-            {
-                ShowInteractButton("Close");
-            }
-            else
-            {
-                ShowInteractButton("Open");
-            }
+            ShowInteractButton(openSprite);
         }
         else
         {
@@ -111,12 +109,12 @@ public class PlayerInteractionManager : MonoBehaviour
             currentOutline.SetHighlighted(true);
     }
 
-    private void ShowInteractButton(string label)
+    private void ShowInteractButton(Sprite sprite)
     {
         if (!interactButton.activeSelf)
             interactButton.SetActive(true);
 
-        interactButtonLabel.text = label;
+        interactButtonImage.sprite = sprite;
     }
 
     private void ClearCurrentTarget()
@@ -142,23 +140,18 @@ public class PlayerInteractionManager : MonoBehaviour
         if (currentDoor != null)
         {
             DoorController selectedDoor = currentDoor;
-
             ClearCurrentTarget();
-
             selectedDoor.Interact(player, fadeController);
         }
         else if (currentOutline != null)
         {
-            EvidenceData evidence =
-                currentOutline.GetComponent<EvidenceData>();
+            EvidenceData evidence = currentOutline.GetComponent<EvidenceData>();
 
             if (evidence == null)
             {
                 Debug.LogWarning(
-                    "No EvidenceData component found on " +
-                    currentOutline.name
+                    "No EvidenceData component found on " + currentOutline.name
                 );
-
                 return;
             }
 
@@ -168,7 +161,7 @@ public class PlayerInteractionManager : MonoBehaviour
                 inspectionUI.ShowEvidence(evidence);
             }
         }
-        else if(currentDrawer != null)
+        else if (currentDrawer != null)
         {
             currentDrawer.ToggleDrawer();
         }

@@ -19,13 +19,13 @@ public class InspectionUIController : MonoBehaviour
     [SerializeField] private GameObject player;
 
     [Header("Gameplay UI")]
-    [SerializeField] private GameObject[] hudToHide;
+    [SerializeField] private GameObject gameplayHUD;
 
     private EvidenceData currentEvidence;
 
     private Behaviour[] playerControls;
     private bool[] previousControlsState;
-    private bool[] previousHudState;
+    private bool previousHudState;
 
     private CursorLockMode previousCursorLockMode;
     private bool previousCursorVisibility;
@@ -50,10 +50,11 @@ public class InspectionUIController : MonoBehaviour
 
     public void ShowEvidence(EvidenceData evidence)
     {
-        if(AudioManager.Instance != null)
+        if (AudioManager.Instance != null)
         {
             AudioManager.Instance.PlayPickup();
         }
+
         if (evidence == null || inspectionPanel.activeSelf)
             return;
 
@@ -85,16 +86,11 @@ public class InspectionUIController : MonoBehaviour
 
     private void HideGameplayUI()
     {
-        previousHudState = new bool[hudToHide.Length];
+        if (gameplayHUD == null)
+            return;
 
-        for (int i = 0; i < hudToHide.Length; i++)
-        {
-            if (hudToHide[i] == null)
-                continue;
-
-            previousHudState[i] = hudToHide[i].activeSelf;
-            hudToHide[i].SetActive(false);
-        }
+        previousHudState = gameplayHUD.activeSelf;
+        gameplayHUD.SetActive(false);
     }
 
     private void UnlockCursor()
@@ -120,14 +116,8 @@ public class InspectionUIController : MonoBehaviour
 
     private void ShowGameplayUI()
     {
-        if (previousHudState == null)
-            return;
-
-        for (int i = 0; i < hudToHide.Length; i++)
-        {
-            if (hudToHide[i] != null)
-                hudToHide[i].SetActive(previousHudState[i]);
-        }
+        if (gameplayHUD != null)
+            gameplayHUD.SetActive(previousHudState);
     }
 
     private void RestoreCursor()

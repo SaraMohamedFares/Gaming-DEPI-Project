@@ -10,6 +10,8 @@ public class EvidenceJournalManager : MonoBehaviour
     private readonly HashSet<string> collectedIDs =
         new HashSet<string>();
 
+    public System.Action<EvidenceData> OnEvidenceAdded;
+
     public IReadOnlyList<EvidenceData> CollectedEvidence
     {
         get { return collectedEvidence; }
@@ -39,6 +41,7 @@ public class EvidenceJournalManager : MonoBehaviour
 
         collectedIDs.Add(evidence.evidenceID);
         collectedEvidence.Add(evidence);
+        OnEvidenceAdded?.Invoke(evidence);
 
         if (AudioManager.Instance != null)
         {
