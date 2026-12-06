@@ -1,29 +1,25 @@
-
 using System.Collections.Generic;
 using UnityEngine;
-using TMPro;
 
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
 
     [Header("Timer Settings")]
-    [Tooltip("Countdown duration in seconds (600 = 10 minutes)")]
-    public float timeRemaining = 600f;
-
-    [SerializeField] private TMP_Text timerText;
-
+    [Tooltip("Countdown duration in seconds (300 = 5 minutes)")]
+    public float timeRemaining = 300f;
     private bool isGameActive = false;
 
     [Header("Required Clues / Evidence")]
     [Tooltip("Assign the 5 EvidenceData assets required to win")]
-    public List<EvidenceData> requiredEvidence = new List<EvidenceData>();
 
+    [Header("UI References")]
+    [SerializeField] private SuspectSelectionManager suspectSelectionManager;
+    public List<EvidenceData> requiredEvidence = new List<EvidenceData>();
     private readonly HashSet<string> foundEvidenceIDs = new HashSet<string>();
 
     private const string BRASS_KEY_ID = "EVIDENCE_004";
     private bool hasBrassKey = false;
-
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -35,10 +31,10 @@ public class GameManager : MonoBehaviour
         Instance = this;
     }
 
-    void Start()
+    public void StartGame()
     {
         isGameActive = true;
-        UpdateTimerUI();
+        Debug.Log("active");
     }
 
     void Update()
@@ -52,19 +48,9 @@ public class GameManager : MonoBehaviour
             if (timeRemaining <= 0f)
             {
                 timeRemaining = 0f;
-                UpdateTimerUI();
-                GameEnd();
-                return;
+                GameEnd(true);
             }
-
-            UpdateTimerUI();
         }
-    }
-
-    private void UpdateTimerUI()
-    {
-        if (timerText != null)
-            timerText.text = GetFormattedTime();
     }
 
     public void ClueFound(EvidenceData evidence)
@@ -78,15 +64,15 @@ public class GameManager : MonoBehaviour
         if (!isGameActive || string.IsNullOrWhiteSpace(evidenceID))
             return;
 
-        bool isRequired = requiredEvidence.Exists(
-            e => e != null && e.evidenceID == evidenceID
-        );
-
-        if (!isRequired || foundEvidenceIDs.Contains(evidenceID))
+        bool isRequired = requiredEvidence.Exists(e => e != null && e.evidenceID == evidenceID);
+        if (!isRequired)
+        {
+            Debug.LogWarning($"Clue '{evidenceID}' is NOT in GameManager's Required Evidence list!");
             return;
-
+        }
+        if (foundEvidenceIDs.Contains(evidenceID))
+            return;
         foundEvidenceIDs.Add(evidenceID);
-
         Debug.Log($"Clue '{evidenceID}' found! ({foundEvidenceIDs.Count}/{requiredEvidence.Count})");
 
         if (evidenceID == BRASS_KEY_ID)
@@ -97,34 +83,36 @@ public class GameManager : MonoBehaviour
 
         if (foundEvidenceIDs.Count >= requiredEvidence.Count)
         {
-            GameEnd();
+            GameEnd(false);
         }
-    }
 
+    }
     public bool HasBrassKey()
     {
         return hasBrassKey;
     }
-
-    private void GameEnd()
+    private void GameEnd(bool timeRanOut)
     {
         if (!isGameActive) return;
 
         isGameActive = false;
+        Debug.Log(timeRanOut ? "Time ran out! Forcing suspect choice." : "All clues found! Suspect choice unlocked.");
 
-        Debug.Log("Game End");
-
-        // choose suspect
+        if (suspectSelectionManager != null)
+        {
+            suspectSelectionManager.TriggerSuspectPhase(timeRanOut);
+        }
+        else
+        {
+            Debug.LogError("SuspectSelectionManager is NOT assigned on GameManager in the Inspector!");
+        }
     }
 
+    //call in UI manager
     public string GetFormattedTime()
     {
-        int totalSeconds = Mathf.CeilToInt(timeRemaining);
-
-        int hours = totalSeconds / 3600;
-        int minutes = (totalSeconds % 3600) / 60;
-        int seconds = totalSeconds % 60;
-
-        return $"{hours:00}:{minutes:00}:{seconds:00}";
+        int minutes = Mathf.FloorToInt(timeRemaining / 60f);
+        int seconds = Mathf.FloorToInt(timeRemaining % 60f);
+        return $"{minutes:00}:{seconds:00}";
     }
 }
