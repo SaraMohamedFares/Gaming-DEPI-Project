@@ -1,3 +1,4 @@
+
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -9,19 +10,32 @@ public class SuspectProfile
 {
     public string suspectID;
     public string suspectName;
-    [TextArea(4, 8)] public string deduction;
-    [TextArea(2, 4)] public string motive;
-    [TextArea(2, 4)] public string opportunity;
+
+    [TextArea(4, 8)]
+    public string deduction;
+
+    [TextArea(2, 4)]
+    public string motive;
+
+    [TextArea(2, 4)]
+    public string opportunity;
 }
 
 public class SuspectSelectionManager : MonoBehaviour
 {
-    [Header("Corner Trigger Icon (Appears when all clues found)")]
+    [Header("Pause Manager")]
+    [SerializeField] private PauseManager pauseManager;
+
+    [Header("Corner Trigger Icon")]
     [SerializeField] private GameObject cornerChooseSuspectButton;
 
     [Header("Main Suspect Panel")]
     [SerializeField] private GameObject suspectPanel;
-    [SerializeField] private GameObject closePanelButton; // Hidden if time ran out
+    [SerializeField] private GameObject closePanelButton;
+
+    [Header("Suspect Details Panel")]
+    [SerializeField] private GameObject suspectDataPanel;
+    [SerializeField] private GameObject closeDetailsButton;
 
     [Header("Deduction Display Area")]
     [SerializeField] private GameObject deductionContainer;
@@ -31,12 +45,22 @@ public class SuspectSelectionManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI opportunityText;
     [SerializeField] private Button confirmSubmitButton;
 
+    [Header("Result Screen")]
+    [SerializeField] private GameObject resultPanel;
+    [SerializeField] private TextMeshProUGUI resultTitle;
+    [SerializeField] private TextMeshProUGUI resultMessage;
+
     [Header("Suspect Data")]
-    private string killerSuspectID = "MARCUS";
-    [SerializeField] private List<SuspectProfile> suspects = new List<SuspectProfile>();
+    [SerializeField] private string killerSuspectID = "MARCUS";
+    [SerializeField]
+    private List<SuspectProfile> suspects =
+        new List<SuspectProfile>();
 
     private SuspectProfile currentSelectedSuspect;
+
     private bool isForcedByTimeout = false;
+    private bool isSuspectPhaseUnlocked = false;
+    private bool hasSubmitted = false;
 
     private void Start()
     {
@@ -46,60 +70,140 @@ public class SuspectSelectionManager : MonoBehaviour
         if (suspectPanel != null)
             suspectPanel.SetActive(false);
 
+        if (suspectDataPanel != null)
+            suspectDataPanel.SetActive(false);
+
         if (deductionContainer != null)
             deductionContainer.SetActive(false);
 
+        if (resultPanel != null)
+            resultPanel.SetActive(false);
+
+        // Main panel close button
+        if (closePanelButton != null)
+        {
+            Button button = closePanelButton.GetComponent<Button>();
+
+            if (button != null)
+            {
+                button.onClick.RemoveListener(CloseSuspectPanel);
+                button.onClick.AddListener(CloseSuspectPanel);
+            }
+        }
+
+        // Details panel close button
+        if (closeDetailsButton != null)
+        {
+            Button button = closeDetailsButton.GetComponent<Button>();
+
+            if (button != null)
+            {
+                button.onClick.RemoveListener(CloseSuspectDataPanel);
+                button.onClick.AddListener(CloseSuspectDataPanel);
+            }
+        }
+
+        // Confirm button
         if (confirmSubmitButton != null)
         {
             confirmSubmitButton.interactable = false;
+            confirmSubmitButton.onClick.RemoveListener(ConfirmAndSubmit);
             confirmSubmitButton.onClick.AddListener(ConfirmAndSubmit);
         }
     }
 
-    // Called by GameManager when either all clues are found OR timer hits 00:00
     public void TriggerSuspectPhase(bool timeRanOut)
     {
         isForcedByTimeout = timeRanOut;
+        isSuspectPhaseUnlocked = true;
 
         if (timeRanOut)
         {
-            // Open immediately and lock out returning to investigation
             OpenSuspectPanel();
         }
-        else
+        else if (cornerChooseSuspectButton != null)
         {
-            // Show the corner icon so the player can open it whenever ready
-            if (cornerChooseSuspectButton != null)
-                cornerChooseSuspectButton.SetActive(true);
+            cornerChooseSuspectButton.SetActive(true);
         }
     }
 
-    // Hook this to your Corner Icon Button's OnClick()
     public void OpenSuspectPanel()
     {
-        if (suspectPanel != null)
-            suspectPanel.SetActive(true);
+        if (hasSubmitted || suspectPanel == null)
+            return;
 
-        // Hide the Back/Close button if time ran out so they can't return to the scene
+        if (pauseManager != null)
+            pauseManager.PauseForSuspectSelection();
+
+        suspectPanel.SetActive(true);
+
+        if (suspectDataPanel != null)
+            suspectDataPanel.SetActive(false);
+
+        if (deductionContainer != null)
+            deductionContainer.SetActive(false);
+
+        if (cornerChooseSuspectButton != null)
+            cornerChooseSuspectButton.SetActive(false);
+
         if (closePanelButton != null)
             closePanelButton.SetActive(!isForcedByTimeout);
     }
 
-    // Hook this to your Panel's Back/Close Button OnClick()
+    // Closes the entire suspect selection screen
     public void CloseSuspectPanel()
     {
-        if (isForcedByTimeout) return;
+        if (isForcedByTimeout || hasSubmitted)
+            return;
+
+        if (suspectDataPanel != null)
+            suspectDataPanel.SetActive(false);
+
+        if (deductionContainer != null)
+            deductionContainer.SetActive(false);
 
         if (suspectPanel != null)
             suspectPanel.SetActive(false);
+
+        currentSelectedSuspect = null;
+
+        if (confirmSubmitButton != null)
+            confirmSubmitButton.interactable = false;
+
+        if (cornerChooseSuspectButton != null && isSuspectPhaseUnlocked)
+            cornerChooseSuspectButton.SetActive(true);
+
+        if (pauseManager != null)
+            pauseManager.ResumeFromSuspectSelection();
     }
 
-    // Hook each Suspect Button's OnClick() to this (pass index 0, 1, or 2)
+    // Closes only the suspect details screen
+    public void CloseSuspectDataPanel()
+    {
+        if (hasSubmitted)
+            return;
+
+        if (suspectDataPanel != null)
+            suspectDataPanel.SetActive(false);
+
+        if (deductionContainer != null)
+            deductionContainer.SetActive(false);
+
+        currentSelectedSuspect = null;
+
+        if (confirmSubmitButton != null)
+            confirmSubmitButton.interactable = false;
+    }
+
     public void SelectSuspectByIndex(int index)
     {
-        if (index < 0 || index >= suspects.Count) return;
+        if (hasSubmitted || index < 0 || index >= suspects.Count)
+            return;
 
         currentSelectedSuspect = suspects[index];
+
+        if (suspectDataPanel != null)
+            suspectDataPanel.SetActive(true);
 
         if (deductionContainer != null)
             deductionContainer.SetActive(true);
@@ -108,13 +212,22 @@ public class SuspectSelectionManager : MonoBehaviour
             selectedNameText.text = currentSelectedSuspect.suspectName;
 
         if (deductionText != null)
-            deductionText.text = $"<b>Detective's Deduction:</b>\n\"{currentSelectedSuspect.deduction}\"";
+        {
+            deductionText.text =
+                $"<b>Detective's Deduction:</b>\n{currentSelectedSuspect.deduction}";
+        }
 
         if (motiveText != null)
-            motiveText.text = $"<b>Inferred Motive:</b> {currentSelectedSuspect.motive}";
+        {
+            motiveText.text =
+                $"<b>Inferred Motive:</b>\n{currentSelectedSuspect.motive}";
+        }
 
         if (opportunityText != null)
-            opportunityText.text = $"<b>Inferred Opportunity:</b> {currentSelectedSuspect.opportunity}";
+        {
+            opportunityText.text =
+                $"<b>Inferred Opportunity:</b>\n{currentSelectedSuspect.opportunity}";
+        }
 
         if (confirmSubmitButton != null)
             confirmSubmitButton.interactable = true;
@@ -122,25 +235,48 @@ public class SuspectSelectionManager : MonoBehaviour
 
     public void ConfirmAndSubmit()
     {
-        if (currentSelectedSuspect == null) return;
+        if (currentSelectedSuspect == null || hasSubmitted)
+            return;
 
-        bool isCorrect = currentSelectedSuspect.suspectID == killerSuspectID;
+        hasSubmitted = true;
+
+        bool isCorrect =
+            currentSelectedSuspect.suspectID == killerSuspectID;
 
         if (suspectPanel != null)
             suspectPanel.SetActive(false);
 
+        if (suspectDataPanel != null)
+            suspectDataPanel.SetActive(false);
+
         if (cornerChooseSuspectButton != null)
             cornerChooseSuspectButton.SetActive(false);
 
+        if (resultPanel != null)
+            resultPanel.SetActive(true);
+
         if (isCorrect)
         {
-            Debug.Log($"CASE SOLVED! You arrested the killer: {currentSelectedSuspect.suspectName}");
-            // TODO: Show Win / Case Closed screen
+            ShowResult(
+                "CASE SOLVED",
+                $"Correct accusation!\n\n{currentSelectedSuspect.suspectName} was the killer.\n\nYour investigation is complete. Justice has been served."
+            );
         }
         else
         {
-            Debug.Log($"WRONG SUSPECT! You arrested {currentSelectedSuspect.suspectName}, but they were innocent.");
-            // TODO: Show Lose / Case Failed screen
+            ShowResult(
+                "CASE FAILED",
+                $"Wrong accusation!\n\n{currentSelectedSuspect.suspectName} was innocent.\n\nThe real killer escaped. Your investigation failed."
+            );
         }
+    }
+
+    private void ShowResult(string title, string message)
+    {
+        if (resultTitle != null)
+            resultTitle.text = title;
+
+        if (resultMessage != null)
+            resultMessage.text = message;
     }
 }

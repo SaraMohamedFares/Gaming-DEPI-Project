@@ -1,5 +1,7 @@
+
 using System.Collections.Generic;
 using UnityEngine;
+using TMPro;
 
 public class GameManager : MonoBehaviour
 {
@@ -12,15 +14,17 @@ public class GameManager : MonoBehaviour
 
     [Header("Required Clues / Evidence")]
     [Tooltip("Assign the 5 EvidenceData assets required to win")]
-
-    [Header("UI References")]
-    [SerializeField] private SuspectSelectionManager suspectSelectionManager;
     public List<EvidenceData> requiredEvidence = new List<EvidenceData>();
     private readonly HashSet<string> foundEvidenceIDs = new HashSet<string>();
 
+    [Header("UI References")]
+    [SerializeField] private SuspectSelectionManager suspectSelectionManager;
+    [SerializeField] private TextMeshProUGUI timerText;
+
     private const string BRASS_KEY_ID = "EVIDENCE_004";
     private bool hasBrassKey = false;
-    void Awake()
+
+    private void Awake()
     {
         if (Instance != null && Instance != this)
         {
@@ -34,10 +38,12 @@ public class GameManager : MonoBehaviour
     public void StartGame()
     {
         isGameActive = true;
-        Debug.Log("active");
+        UpdateTimerUI();
+
+        Debug.Log("Game Started! Timer: 5 Minutes");
     }
 
-    void Update()
+    private void Update()
     {
         if (!isGameActive) return;
 
@@ -48,14 +54,27 @@ public class GameManager : MonoBehaviour
             if (timeRemaining <= 0f)
             {
                 timeRemaining = 0f;
+                UpdateTimerUI();
                 GameEnd(true);
+                return;
             }
+
+            UpdateTimerUI();
+        }
+    }
+
+    private void UpdateTimerUI()
+    {
+        if (timerText != null)
+        {
+            timerText.text = GetFormattedTime();
         }
     }
 
     public void ClueFound(EvidenceData evidence)
     {
         if (evidence == null) return;
+
         ClueFound(evidence.evidenceID);
     }
 
@@ -64,16 +83,26 @@ public class GameManager : MonoBehaviour
         if (!isGameActive || string.IsNullOrWhiteSpace(evidenceID))
             return;
 
-        bool isRequired = requiredEvidence.Exists(e => e != null && e.evidenceID == evidenceID);
+        bool isRequired = requiredEvidence.Exists(
+            e => e != null && e.evidenceID == evidenceID
+        );
+
         if (!isRequired)
         {
-            Debug.LogWarning($"Clue '{evidenceID}' is NOT in GameManager's Required Evidence list!");
+            Debug.LogWarning(
+                $"Clue '{evidenceID}' is NOT in GameManager's Required Evidence list!"
+            );
             return;
         }
+
         if (foundEvidenceIDs.Contains(evidenceID))
             return;
+
         foundEvidenceIDs.Add(evidenceID);
-        Debug.Log($"Clue '{evidenceID}' found! ({foundEvidenceIDs.Count}/{requiredEvidence.Count})");
+
+        Debug.Log(
+            $"Clue '{evidenceID}' found! ({foundEvidenceIDs.Count}/{requiredEvidence.Count})"
+        );
 
         if (evidenceID == BRASS_KEY_ID)
         {
@@ -85,18 +114,24 @@ public class GameManager : MonoBehaviour
         {
             GameEnd(false);
         }
-
     }
+
     public bool HasBrassKey()
     {
         return hasBrassKey;
     }
+
     private void GameEnd(bool timeRanOut)
     {
         if (!isGameActive) return;
 
         isGameActive = false;
-        Debug.Log(timeRanOut ? "Time ran out! Forcing suspect choice." : "All clues found! Suspect choice unlocked.");
+
+        Debug.Log(
+            timeRanOut
+                ? "Time ran out! Forcing suspect choice."
+                : "All clues found! Suspect choice unlocked."
+        );
 
         if (suspectSelectionManager != null)
         {
@@ -104,15 +139,17 @@ public class GameManager : MonoBehaviour
         }
         else
         {
-            Debug.LogError("SuspectSelectionManager is NOT assigned on GameManager in the Inspector!");
+            Debug.LogError(
+                "SuspectSelectionManager is NOT assigned on GameManager in the Inspector!"
+            );
         }
     }
 
-    //call in UI manager
     public string GetFormattedTime()
     {
         int minutes = Mathf.FloorToInt(timeRemaining / 60f);
         int seconds = Mathf.FloorToInt(timeRemaining % 60f);
+
         return $"{minutes:00}:{seconds:00}";
     }
 }

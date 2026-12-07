@@ -1,3 +1,5 @@
+
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
@@ -8,6 +10,11 @@ public class LevelIntroManager : MonoBehaviour
     [SerializeField] private GameObject introPanel;
     [SerializeField] private TextMeshProUGUI screenText;
     [SerializeField] private TextMeshProUGUI progressHintText;
+    [SerializeField] private Animator storyAnimator;
+    [SerializeField] private CanvasGroup introCanvasGroup;
+
+    [Header("Fade Settings")]
+    [SerializeField] private float fadeOutDuration = 1f;
 
     [Header("Intro Screens")]
     [TextArea(4, 10)]
@@ -31,7 +38,6 @@ public class LevelIntroManager : MonoBehaviour
     {
         if (!isShowingIntro) return;
 
-        // Handles both mouse click in Editor and touch tap on mobile
         if (Input.GetMouseButtonDown(0))
         {
             ShowNextScreen();
@@ -45,6 +51,13 @@ public class LevelIntroManager : MonoBehaviour
 
         if (introPanel != null)
             introPanel.SetActive(true);
+
+        if (introCanvasGroup != null)
+        {
+            introCanvasGroup.alpha = 1f;
+            introCanvasGroup.interactable = true;
+            introCanvasGroup.blocksRaycasts = true;
+        }
 
         UpdateScreen();
     }
@@ -70,14 +83,47 @@ public class LevelIntroManager : MonoBehaviour
 
         if (progressHintText != null)
         {
-            string action = (currentIndex == screens.Count - 1) ? "Tap to start case" : "Tap to continue";
-            progressHintText.text = $"{action} ({currentIndex + 1}/{screens.Count})";
+            string action = (currentIndex == screens.Count - 1)
+                ? "Tap to start case"
+                : "Tap to continue";
+
+            progressHintText.text =
+                $"{action} ({currentIndex + 1}/{screens.Count})";
+        }
+
+        if (storyAnimator != null)
+        {
+            storyAnimator.Play("StoryFadeIn", 0, 0f);
         }
     }
 
     private void FinishIntro()
     {
         isShowingIntro = false;
+        StartCoroutine(FadeOutIntro());
+    }
+
+    private IEnumerator FadeOutIntro()
+    {
+        if (introCanvasGroup != null)
+        {
+            introCanvasGroup.interactable = false;
+            introCanvasGroup.blocksRaycasts = false;
+
+            float elapsed = 0f;
+
+            while (elapsed < fadeOutDuration)
+            {
+                elapsed += Time.deltaTime;
+
+                introCanvasGroup.alpha =
+                    Mathf.Lerp(1f, 0f, elapsed / fadeOutDuration);
+
+                yield return null;
+            }
+
+            introCanvasGroup.alpha = 0f;
+        }
 
         if (introPanel != null)
             introPanel.SetActive(false);
