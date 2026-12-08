@@ -2472,10 +2472,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
   bgmSource: {fileID: 1489182353}
   sfxSource: {fileID: 642535363}
-  bgmClip: {fileID: 8300000, guid: 11b7a61bd516fda4cb6e09929d5ad12f, type: 3}
+  mainMenuSceneName: MainMenu
+  firstLevelSceneName: Level1
+  bgmSlider: {fileID: 1516769142}
+  sfxSlider: {fileID: 1604180757}
+  resetButton: {fileID: 718867571}
+  mainMenuBgmClip: {fileID: 8300000, guid: 4b2a51104205e9748a1f4e360dbaf4cc, type: 3}
+  firstLevelBgmClip: {fileID: 8300000, guid: 11b7a61bd516fda4cb6e09929d5ad12f, type: 3}
   playBgmOnSceneLoad: 1
-  normalBgmVolume: 0.8
-  loweredBgmVolume: 0.25
+  mainMenuBgmVolume: 0.8
+  firstLevelBgmVolume: 0.8
+  mainMenuSfxVolume: 1
+  firstLevelSfxVolume: 1
+  duckMultiplier: 0.3
   pickupClip: {fileID: 8300000, guid: b724696ac09885143b7971fbcf6dbacf, type: 3}
   writeDownClip: {fileID: 8300000, guid: f58de1e607fcef840af2d16bfc4ab687, type: 3}
   openDrawerClip: {fileID: 8300000, guid: ad13fb3b50edb2a41a460b1d7960cb89, type: 3}
