@@ -50,13 +50,13 @@ public class InspectionUIController : MonoBehaviour
 
     public void ShowEvidence(EvidenceData evidence)
     {
+        if (evidence == null || inspectionPanel.activeSelf)
+            return;
+
         if (AudioManager.Instance != null)
         {
             AudioManager.Instance.PlayPickup();
         }
-
-        if (evidence == null || inspectionPanel.activeSelf)
-            return;
 
         currentEvidence = evidence;
 
@@ -72,6 +72,9 @@ public class InspectionUIController : MonoBehaviour
 
     private void PausePlayerControls()
     {
+        if (playerControls == null)
+            return;
+
         previousControlsState = new bool[playerControls.Length];
 
         for (int i = 0; i < playerControls.Length; i++)
@@ -104,7 +107,7 @@ public class InspectionUIController : MonoBehaviour
 
     private void ResumePlayerControls()
     {
-        if (previousControlsState == null)
+        if (previousControlsState == null || playerControls == null)
             return;
 
         for (int i = 0; i < playerControls.Length; i++)
@@ -131,7 +134,33 @@ public class InspectionUIController : MonoBehaviour
         if (currentEvidence == null || journalManager == null)
             return;
 
-        journalManager.AddEvidence(currentEvidence);
+        bool alreadyCollected =
+            journalManager.HasEvidence(currentEvidence.evidenceID);
+
+        bool added =
+            journalManager.AddEvidence(currentEvidence);
+
+        if (GameNotificationUI.Instance != null)
+        {
+            if (added)
+            {
+                GameNotificationUI.Instance.ShowMessage(
+                    "EVIDENCE ADDED TO JOURNAL"
+                );
+            }
+            else if (alreadyCollected)
+            {
+                GameNotificationUI.Instance.ShowMessage(
+                    "EVIDENCE ALREADY COLLECTED"
+                );
+            }
+            else
+            {
+                GameNotificationUI.Instance.ShowMessage(
+                    "UNABLE TO ADD EVIDENCE"
+                );
+            }
+        }
 
         currentEvidence = null;
         CloseInspection();

@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class DrawerController : MonoBehaviour
@@ -6,7 +7,6 @@ public class DrawerController : MonoBehaviour
     [SerializeField] private bool requiresBrassKey = true;
 
     [Header("Slide Settings")]
-    [Tooltip("Local offset from the closed position when fully open (e.g., Z = 0.35 or X = -0.35)")]
     [SerializeField] private Vector3 openLocalOffset = new Vector3(-2f, 0f, 0f);
     [SerializeField] private float slideSpeed = 6f;
 
@@ -35,14 +35,22 @@ public class DrawerController : MonoBehaviour
     {
         if (requiresBrassKey && !isOpen)
         {
-            if (GameManager.Instance == null || !GameManager.Instance.HasBrassKey())
+            if (GameManager.Instance == null ||
+                !GameManager.Instance.HasBrassKey())
             {
-                Debug.Log("Drawer is locked. Requires Brass Key.");
+                if (GameNotificationUI.Instance != null)
+                {
+                    GameNotificationUI.Instance.ShowMessage(
+                        "DRAWER LOCKED - BRASS KEY REQUIRED"
+                    );
+                }
+
                 return;
             }
         }
 
         isOpen = !isOpen;
+
         targetLocalPosition = isOpen
             ? closedLocalPosition + openLocalOffset
             : closedLocalPosition;

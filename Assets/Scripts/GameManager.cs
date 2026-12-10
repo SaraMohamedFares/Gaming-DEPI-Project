@@ -10,16 +10,20 @@ public class GameManager : MonoBehaviour
     [Header("Timer Settings")]
     [Tooltip("Countdown duration in seconds (300 = 5 minutes)")]
     public float timeRemaining = 300f;
+
     private bool isGameActive = false;
 
     [Header("Required Clues / Evidence")]
     [Tooltip("Assign the 5 EvidenceData assets required to win")]
     public List<EvidenceData> requiredEvidence = new List<EvidenceData>();
-    private readonly HashSet<string> foundEvidenceIDs = new HashSet<string>();
+
+    private readonly HashSet<string> foundEvidenceIDs =
+        new HashSet<string>();
 
     [Header("UI References")]
     [SerializeField] private SuspectSelectionManager suspectSelectionManager;
     [SerializeField] private TextMeshProUGUI timerText;
+    [SerializeField] private TextMeshProUGUI evidenceCounterText;
 
     private const string BRASS_KEY_ID = "EVIDENCE_004";
     private bool hasBrassKey = false;
@@ -33,14 +37,16 @@ public class GameManager : MonoBehaviour
         }
 
         Instance = this;
+
+        UpdateEvidenceCounterUI();
     }
 
     public void StartGame()
     {
         isGameActive = true;
-        UpdateTimerUI();
 
-        Debug.Log("Game Started! Timer: 5 Minutes");
+        UpdateTimerUI();
+        UpdateEvidenceCounterUI();
     }
 
     private void Update()
@@ -68,6 +74,15 @@ public class GameManager : MonoBehaviour
         if (timerText != null)
         {
             timerText.text = GetFormattedTime();
+        }
+    }
+
+    private void UpdateEvidenceCounterUI()
+    {
+        if (evidenceCounterText != null)
+        {
+            evidenceCounterText.text =
+                foundEvidenceIDs.Count + " / " + requiredEvidence.Count;
         }
     }
 
@@ -100,14 +115,11 @@ public class GameManager : MonoBehaviour
 
         foundEvidenceIDs.Add(evidenceID);
 
-        Debug.Log(
-            $"Clue '{evidenceID}' found! ({foundEvidenceIDs.Count}/{requiredEvidence.Count})"
-        );
+        UpdateEvidenceCounterUI();
 
         if (evidenceID == BRASS_KEY_ID)
         {
             hasBrassKey = true;
-            Debug.Log("Brass Key obtained!");
         }
 
         if (foundEvidenceIDs.Count >= requiredEvidence.Count)
@@ -121,17 +133,21 @@ public class GameManager : MonoBehaviour
         return hasBrassKey;
     }
 
+    public int GetFoundEvidenceCount()
+    {
+        return foundEvidenceIDs.Count;
+    }
+
+    public int GetRequiredEvidenceCount()
+    {
+        return requiredEvidence.Count;
+    }
+
     private void GameEnd(bool timeRanOut)
     {
         if (!isGameActive) return;
 
         isGameActive = false;
-
-        Debug.Log(
-            timeRanOut
-                ? "Time ran out! Forcing suspect choice."
-                : "All clues found! Suspect choice unlocked."
-        );
 
         if (suspectSelectionManager != null)
         {

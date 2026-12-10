@@ -32,15 +32,11 @@ public class EvidenceJournalManager : MonoBehaviour
         }
 
         if (collectedIDs.Contains(evidence.evidenceID))
-        {
-            Debug.Log("Evidence already collected: " +
-                      evidence.evidenceName);
-
             return false;
-        }
 
         collectedIDs.Add(evidence.evidenceID);
         collectedEvidence.Add(evidence);
+
         OnEvidenceAdded?.Invoke(evidence);
 
         if (AudioManager.Instance != null)
@@ -48,9 +44,6 @@ public class EvidenceJournalManager : MonoBehaviour
             AudioManager.Instance.PlayWriteDown();
         }
 
-        Debug.Log("Evidence added to Journal: " +
-                  evidence.evidenceName);
-    
         if (GameManager.Instance != null)
         {
             GameManager.Instance.ClueFound(evidence);
