@@ -18169,7 +18169,7 @@ Transform:
   m_GameObject: {fileID: 3821038337007696403}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 5.4550495, y: -2.1800013, z: 0.36192557}
+  m_LocalPosition: {x: 5.4550495, y: -1.43, z: 0.36192557}
   m_LocalScale: {x: 5.772426, y: 9.62246, z: 6.185126}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -18616,8 +18616,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 4.6588645, y: 0, z: 3.9136686}
-  m_Center: {x: 2.1692064, y: -1.8, z: 6.32135e-15}
+  m_Size: {x: 4.519485, y: 0, z: 3.9136686}
+  m_Center: {x: 4.9707565, y: -1.8, z: 6.32135e-15}
 --- !u!114 &3021735601049436318
 MonoBehaviour:
   m_ObjectHideFlags: 0
