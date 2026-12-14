@@ -3036,11 +3036,11 @@ MonoBehaviour:
   mainMenuSfxVolume: 1
   firstLevelSfxVolume: 1
   duckMultiplier: 0.3
-  pickupClip: {fileID: 0}
-  writeDownClip: {fileID: 0}
-  openDrawerClip: {fileID: 0}
-  closeDrawerClip: {fileID: 0}
-  openDoorClip: {fileID: 0}
+  pickupClip: {fileID: 8300000, guid: b724696ac09885143b7971fbcf6dbacf, type: 3}
+  writeDownClip: {fileID: 8300000, guid: f58de1e607fcef840af2d16bfc4ab687, type: 3}
+  openDrawerClip: {fileID: 8300000, guid: ad13fb3b50edb2a41a460b1d7960cb89, type: 3}
+  closeDrawerClip: {fileID: 8300000, guid: 70147de5de507ba4b939cb7f7ecdb0f4, type: 3}
+  openDoorClip: {fileID: 8300000, guid: d5a2fd46e69f22040ba335b3d0c9b949, type: 3}
 --- !u!1 &1871695220
 GameObject:
   m_ObjectHideFlags: 0
